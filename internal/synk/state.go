@@ -104,6 +104,18 @@ func (s *State) Drive() map[string]Entry {
 	return out
 }
 
+// DriveEntry returns the entry of a single path. Per-path callers must use this
+// rather than Drive(), which copies the whole map.
+func (s *State) DriveEntry(path string) (Entry, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, ok := s.data.Drive[path]
+	if !ok {
+		return Entry{}, false
+	}
+	return *e, true
+}
+
 // PutDrive records the post-operation facts for a path.
 func (s *State) PutDrive(path string, e Entry) {
 	s.mu.Lock()
