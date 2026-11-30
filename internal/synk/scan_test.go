@@ -136,6 +136,12 @@ func TestStateRoundTrip(t *testing.T) {
 	if !ok || p.Path != "2026/08/IMG_1.HEIC" {
 		t.Errorf("photo entry did not survive: %+v", p)
 	}
+	if e, ok := again.DriveEntry("a/b.txt"); !ok || e.Size != 7 || e.Etag != "e1" {
+		t.Errorf("DriveEntry = %+v, %v", e, ok)
+	}
+	if _, ok := again.DriveEntry("missing"); ok {
+		t.Error("DriveEntry reported a path that was never recorded")
+	}
 	if d, ph := again.Counts(); d != 1 || ph != 1 {
 		t.Errorf("counts = %d/%d, want 1/1", d, ph)
 	}

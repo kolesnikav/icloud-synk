@@ -490,7 +490,7 @@ func (e *Engine) upload(ctx context.Context, op Op, passStamp string) (int64, er
 	}
 
 	// Skip files that only got their timestamp touched.
-	if prev, ok := e.st.Drive()[op.Path]; ok && prev.SHA256 != "" && prev.Size == info.Size() {
+	if prev, ok := e.st.DriveEntry(op.Path); ok && prev.SHA256 != "" && prev.Size == info.Size() {
 		sum, hashErr := fileSHA256(src)
 		if hashErr == nil && sum == prev.SHA256 {
 			prev.LocalMTime = info.ModTime()
@@ -534,7 +534,7 @@ func (e *Engine) upload(ctx context.Context, op Op, passStamp string) (int64, er
 
 	// The new etag is unknown until the folder is re-listed; refreshEtags does
 	// that once per pass. Keep the previous ids so the entry stays usable.
-	prev := e.st.Drive()[op.Path]
+	prev, _ := e.st.DriveEntry(op.Path)
 	e.st.PutDrive(op.Path, Entry{
 		Size:        info.Size(),
 		LocalMTime:  info.ModTime(),
@@ -638,7 +638,7 @@ func (e *Engine) recordDir(rel string, item icloud.Item) {
 
 // recordSynced stores the identifiers of a path that needs no transfer.
 func (e *Engine) recordSynced(op Op) {
-	prev := e.st.Drive()[op.Path]
+	prev, _ := e.st.DriveEntry(op.Path)
 	entry := Entry{
 		IsDir:       op.Remote.IsDir(),
 		Size:        op.Local.Size,
@@ -758,7 +758,7 @@ func (e *Engine) refreshEtags(ctx context.Context) error {
 				if rel != "" {
 					childRel = rel + "/" + name
 				}
-				prev, ok := e.st.Drive()[childRel]
+				prev, ok := e.st.DriveEntry(childRel)
 				if !ok {
 					continue
 				}
